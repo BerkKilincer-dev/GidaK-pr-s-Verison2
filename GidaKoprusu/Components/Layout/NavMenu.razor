@@ -1,0 +1,107 @@
+﻿@using Microsoft.AspNetCore.Components.Routing
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<nav class="navbar navbar-expand-lg navbar-dark modern-navbar shadow-sm sticky-top">
+    <div class="container-fluid px-4">
+
+        <a class="navbar-brand d-flex align-items-center fw-bold me-4" href="">
+            <span class="fs-3 me-2" style="line-height: 1;">🥑</span>    
+            <span class="brand-text">GıdaKöprüsü</span>
+        </a>
+
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+
+            <ul class="navbar-nav me-auto mb-0 align-items-center">
+                <li class="nav-item">
+                    <NavLink class="nav-link custom-link" href="" Match="NavLinkMatch.All">
+                        <i class="bi bi-house-door-fill"></i><span>Ana Sayfa</span>
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link custom-link" href="needpool">
+                        <i class="bi bi-box-seam-fill"></i><span>İhtiyaç Havuzu</span>
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link custom-link" href="donations">
+                        <i class="bi bi-basket-fill"></i><span>Bağışlarım</span>
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link custom-link" href="claimed-donations">
+                        <i class="bi bi-check-circle-fill"></i><span>Onaylananlar</span>
+                    </NavLink>
+                </li>
+            </ul>
+
+            <div class="right-actions d-flex align-items-center gap-3">
+                <NavLink class="btn-custom btn-donate" href="add-donation">
+                    <i class="bi bi-plus-circle-fill"></i><span>Bağış Yap</span>
+                </NavLink>
+
+                <NavLink class="btn-custom btn-request" href="requestneed">
+                    <i class="bi bi-pin-angle-fill"></i><span>İhtiyaç Bildir</span>
+                </NavLink>
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+<style>
+    /* NavMenu.razor.css - CSS isolation, Blazor otomatik scope ekler */
+    .modern-navbar {
+        background-color: #2E5B53 !important;
+        padding: 0.5rem 0;
+        min-height: 70px;
+    }
+
+    /* Navbar liste: inline (yanyana) görünmeleri için flex kullan */
+    .navbar-nav {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 0;
+    }
+
+    /* Her nav-link inline-flex olmalı ki ikon ve metin hizalı kalsın */
+    .nav-link.custom-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        color: rgba(255,255,255,0.9);
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color .15s, color .15s;
+    }
+
+    /* Sağdaki aksiyon butonlarını ayarla */
+    .right-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* Butonlar */
+    .btn-custom {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 18px;
+        border-radius: 50px;
+        color: #fff;
+        text-decoration: none;
+    }
+
+    /* Hover / aktif durumlar */
+    .nav-link.custom-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .nav-link.custom-link.active { background: #fff; color: #2E5B53; font-weight:700; }
+
+    /* Responsive: collapse durumunda dikey olmalı */
+    
+</style>

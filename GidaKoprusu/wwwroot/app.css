@@ -1,0 +1,140 @@
+/* GýdaKöprüsü/wwwroot/css/site.css */
+
+/* -------------------------------------------------------------------------------- */
+/* TEMEL YAPI VE FONT AYARLARI (Daha temiz ve modern bir baþlangýç)                 */
+/* -------------------------------------------------------------------------------- */
+
+html, body {
+    font-family: 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f0f4f7; /* Hafif kirli beyaz/gri ton */
+    color: #333;
+}
+
+/* Linklerin altýndaki çizgiyi kaldýr ve renkleri Navbar ile uyumlu yap */
+a {
+    text-decoration: none;
+    color: #134E5E;
+    transition: color 0.2s;
+}
+
+    a:hover {
+        color: #71B280;
+    }
+
+/* Sayfa Ýçeriði Alaný */
+.page {
+    padding: 1.5rem 2rem;
+}
+
+/* Baþlýklar */
+h2, h3 {
+    color: #134E5E;
+    font-weight: 600;
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 0.5rem;
+}
+
+
+/* -------------------------------------------------------------------------------- */
+/* FORM ELEMANLARI VE KARTLAR (RequestNeed ve NeedPool için Ýyileþtirme)            */
+/* -------------------------------------------------------------------------------- */
+
+.form-control, .form-select, .input-group-text {
+    border-radius: 8px; /* Yuvarlak köþeler */
+    border: 1px solid #dee2e6;
+    box-shadow: none !important;
+    padding: 0.65rem 0.75rem;
+}
+
+    .form-control:focus {
+        border-color: #71B280;
+        box-shadow: 0 0 0 0.25rem rgba(113, 178, 128, 0.25); /* Yumuþak odaklanma */
+    }
+
+/* Genel Buton Stili (Navbar'ýn ana rengini kullanýr) */
+.btn-primary {
+    background-color: #134E5E;
+    border-color: #134E5E;
+    border-radius: 6px;
+    font-weight: 500;
+    padding: 0.65rem 1.2rem;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+    .btn-primary:hover {
+        background-color: #0d3843;
+        border-color: #0d3843;
+    }
+
+/* Baþarý ve Tehlike Butonlarý (Örneðin Ýhtiyaç Karþýla) */
+.btn-success {
+    background-color: #28a745;
+    border-color: #28a745;
+    border-radius: 6px;
+}
+
+    .btn-success:hover {
+        background-color: #1e7e34;
+        border-color: #1e7e34;
+    }
+
+.btn-danger {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    border-radius: 6px;
+}
+
+    .btn-danger:hover {
+        background-color: #c82333;
+        border-color: #c82333;
+    }
+
+
+/* Kartlar (NeedPool.razor için) */
+.card {
+    border: none;
+    border-radius: 12px;
+    transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+/* Alertler ve Mesaj Kutularý */
+.alert {
+    border-radius: 8px;
+    padding: 1rem;
+    font-size: 0.95rem;
+}
+
+
+/* -------------------------------------------------------------------------------- */
+/* BLZOR HATA SÝSTEMÝ (Mevcut kodunuzu korur)                                       */
+/* -------------------------------------------------------------------------------- */
+
+#blazor-error-ui {
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }

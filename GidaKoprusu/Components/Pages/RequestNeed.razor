@@ -1,0 +1,94 @@
+﻿@page "/requestneed"
+@using GidaKoprusu.Data 
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<h3>Yeni İhtiyaç Bildirimi</h3>
+
+<EditForm Model="@needModel" OnValidSubmit="@HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="form-group mb-3">
+        <label for="title">Başlık (Ürün Adı)</label>
+        <InputText id="title" class="form-control" @bind-Value="needModel.Title" />
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="description">Açıklama</label>
+        <InputTextArea id="description" class="form-control" @bind-Value="needModel.Description" />
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 form-group mb-3">
+            <label for="quantity">Miktar</label>
+            <InputNumber id="quantity" class="form-control" @bind-Value="needModel.Quantity" />
+        </div>
+
+        <div class="col-md-6 form-group mb-3">
+            <label for="urgency">Aciliyet (1-10)</label>
+            @* Range input yerine InputNumber kullandık, çünkü InputRange Blazor'da farklı bir paket gerektirebilir. *@
+            <InputNumber id="urgency" class="form-control" @bind-Value="needModel.Urgency" />
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3">İhtiyacı Kaydet</button>
+
+    @if (!string.IsNullOrEmpty(statusMessage))
+    {
+        <div class="alert @(isSuccess ? "alert-success" : "alert-danger") mt-3">
+            @statusMessage
+        </div>
+    }
+</EditForm>
+
+
+@code {
+    private NeedItem needModel = new NeedItem();
+    private string statusMessage = "";
+    private bool isSuccess = false;
+
+    // NOT: BeneficiaryId şimdilik test için manuel olarak ayarlanmıştır.
+    // Gerçek uygulamada bu, oturum açmış kullanıcıdan gelmelidir.
+    private const int TEST_BENEFICIARY_ID = 1;
+
+    protected override void OnInitialized()
+    {
+        // Modelin ilk değerlerini burada ayarlayabiliriz
+        needModel.BeneficiaryId = TEST_BENEFICIARY_ID;
+        needModel.Quantity = 1;
+        needModel.Urgency = 5;
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        statusMessage = "İstek gönderiliyor...";
+        isSuccess = false;
+
+        try
+        {
+            // API adresini ve port numarasını buraya girin.
+            // Örneğin: "https://localhost:7146/api/Needs"
+            var response = await Http.PostAsJsonAsync("https://localhost:7146/api/Needs", needModel);
+
+            if (response.IsSuccessStatusCode)
+            {
+                statusMessage = "İhtiyaç başarıyla kaydedildi!";
+                isSuccess = true;
+                // Formu temizle
+                needModel = new NeedItem { BeneficiaryId = TEST_BENEFICIARY_ID, Quantity = 1, Urgency = 5 };
+            }
+            else
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                statusMessage = $"Hata oluştu: {response.StatusCode}. Detay: {errorContent.Substring(0, Math.Min(errorContent.Length, 100))}...";
+                isSuccess = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Bağlantı Hatası: API'ye ulaşılamıyor. Detay: {ex.Message}";
+            isSuccess = false;
+        }
+    }
+}

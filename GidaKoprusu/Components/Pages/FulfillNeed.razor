@@ -1,0 +1,153 @@
+﻿@page "/fulfillneed/{NeedId:int}"
+@using GidaKoprusu.Data
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<h3>İhtiyacı Karşılama Formu</h3>
+
+@if (need == null)
+{
+    <p><em>İhtiyaç bilgisi yükleniyor...</em></p>
+}
+else if (need.Id == -1) // Özel hata kodu
+{
+    <div class="alert alert-warning">
+        Belirtilen ID (@NeedId) ile eşleşen bir ihtiyaç bulunamadı veya karşılandı.
+    </div>
+}
+else
+{
+    <div class="card shadow-lg mb-4">
+        <div class="card-header bg-success text-white">
+            Karşılanan İhtiyaç: <strong>@need.Title</strong>
+        </div>
+        <div class="card-body">
+            <p><strong>Açıklama:</strong> @need.Description</p>
+            <p><strong>Talep Edilen Miktar:</strong> @need.Quantity</p>
+            <p><strong>Aciliyet:</strong> @need.Urgency</p>
+            <hr />
+            <EditForm Model="@fulfillmentModel" OnValidSubmit="@HandleValidSubmit">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="form-group mb-3">
+                    <label>Adınız Soyadınız (Bağışçı)</label>
+                    <InputText class="form-control" @bind-Value="fulfillmentModel.DonorName" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label>İletişim Bilgisi (E-posta)</label>
+                    <InputText class="form-control" @bind-Value="fulfillmentModel.ContactInfo" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label>Karşıladığınız Miktar (Max: @need.Quantity)</label>
+                    <InputNumber class="form-control" @bind-Value="fulfillmentModel.FulfilledQuantity" />
+                    <ValidationMessage For="@(() => fulfillmentModel.FulfilledQuantity)" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label>Notlar (Opsiyonel)</label>
+                    <InputTextArea class="form-control" @bind-Value="fulfillmentModel.Notes" />
+                </div>
+
+                <button type="submit" class="btn btn-primary mt-3 w-100">İhtiyacı Onayla ve Karşıla</button>
+            </EditForm>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(statusMessage))
+    {
+        <div class="alert @(isSuccess ? "alert-success" : "alert-danger") mt-3">
+            @statusMessage
+        </div>
+    }
+}
+
+
+@code {
+    [Parameter]
+    public int NeedId { get; set; }
+
+    private NeedItem? need;
+    private FulfillmentModel fulfillmentModel = new FulfillmentModel();
+    private string statusMessage = "";
+    private bool isSuccess = false;
+    private const string ApiBaseUrl = "https://localhost:7146"; // API'nin Base URL'i
+
+    protected override async Task OnInitializedAsync()
+    {
+        // 1. İhtiyaç detaylarını API'den çekme
+        try
+        {
+            // API'de tekil ihtiyaç çekme metodu (GET api/Needs/{id}) henüz yazılmadı,
+            // bu yüzden burada bir varsayım yapıyoruz:
+
+            // Gerçekçi çözüm: Öncelikle API'de GET /api/Needs/{id} metodunu yazmalısınız.
+            // Şimdilik, sadece tüm listeyi çekip filtreleyerek simülasyon yapalım.
+
+            // Eğer veritabanında çok kayıt varsa bu kötü bir yöntemdir,
+            // ancak API'de yeni bir endpoint yazmaktan bizi kurtarır.
+            var allNeeds = await Http.GetFromJsonAsync<NeedItem[]>($"{ApiBaseUrl}/api/Needs");
+            need = allNeeds?.FirstOrDefault(n => n.Id == NeedId);
+
+            if (need == null)
+            {
+                // İhtiyaç bulunamazsa veya zaten karşılanmışsa
+                need = new NeedItem { Id = -1 }; // Özel hata durumu
+            }
+            else
+            {
+                // Formdaki maksimum miktarı ayarlama
+                fulfillmentModel.FulfilledQuantity = need.Quantity;
+            }
+        }
+        catch (Exception)
+        {
+            statusMessage = "İhtiyaç bilgileri yüklenirken bir hata oluştu.";
+            need = new NeedItem { Id = -1 };
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (fulfillmentModel.FulfilledQuantity > need.Quantity)
+        {
+            statusMessage = $"Hata: Karşılanan miktar ({fulfillmentModel.FulfilledQuantity}) talep edilen miktardan ({need.Quantity}) fazla olamaz.";
+            isSuccess = false;
+            return;
+        }
+
+        statusMessage = "Karşılama işlemi onaylanıyor...";
+        isSuccess = false;
+
+        try
+        {
+            // **Önemli:** API'deki PUT metodu sadece IsFulfilled=true yapıyor.
+            // Gerçekte burada bir Fulfillment Kaydı oluşturulmalıydı.
+            // Şimdilik, sadece API'deki IsFulfilled=true metodunu çağırıyoruz:
+
+            var response = await Http.PutAsync($"{ApiBaseUrl}/api/Needs/fulfill/{NeedId}", null);
+
+            if (response.IsSuccessStatusCode)
+            {
+                statusMessage = $"Tebrikler! '{need.Title}' ihtiyacının {fulfillmentModel.FulfilledQuantity} adedi başarıyla karşılandı.";
+                isSuccess = true;
+
+                // Başarılı olduktan sonra 3 saniye bekleyip İhtiyaç Havuzuna geri dön
+                await Task.Delay(3000);
+                Navigation.NavigateTo("/needpool");
+            }
+            else
+            {
+                statusMessage = $"API Hatası: İşlem başarısız oldu ({response.StatusCode})";
+                isSuccess = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Bağlantı Hatası: {ex.Message}";
+            isSuccess = false;
+        }
+    }
+}
